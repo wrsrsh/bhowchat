@@ -1,6 +1,0 @@
-path: /Users/warisareshi/Developer/bhowchat/backend/data/kaggle-dog-face-yolo
-train: images/train
-val: images/val
-nc: 1
-names:
-  0: dog_face
