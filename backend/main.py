@@ -1,5 +1,4 @@
 import hashlib
-import io
 import os
 import sqlite3
 from contextlib import closing
@@ -10,11 +9,13 @@ import numpy as np
 import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
+from image_upload import UploadBodyLimit, load_image
 from transformers import CLIPModel, CLIPProcessor
 from ultralytics import YOLO
 
 app = FastAPI()
+app.add_middleware(UploadBodyLimit)
 
 raw_origins = os.getenv('ALLOWED_ORIGINS', 'http://localhost:8081')
 allowed_origins = [origin.strip() for origin in raw_origins.split(',') if origin.strip()]
@@ -176,14 +177,6 @@ async def add_dog_from_frame(
         raise HTTPException(status_code=409, detail='Dog name already exists') from exc
 
     return {'id': dog_id, 'name': name.strip(), 'dog_hash': dog_hash}
-
-
-async def load_image(file: UploadFile) -> Image.Image:
-    contents = await file.read()
-    try:
-        return Image.open(io.BytesIO(contents)).convert('RGB')
-    except UnidentifiedImageError as exc:
-        raise HTTPException(status_code=400, detail='Invalid image file') from exc
 
 
 def detect_dogs(image: Image.Image) -> list[dict[str, Any]]:
