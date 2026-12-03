@@ -109,10 +109,11 @@ function patchPackage(directory) {
     }
     patched.push(metadata.name + '@' + metadata.version);
   }
-  if (metadata.name === 'node-forge' && metadata.version === '1.4.0') {
+  if (metadata.name === 'node-forge' && /^1\.4\.\d+$/.test(metadata.version)) {
+    // 1.4.0 needs the local backport; later 1.4.x releases are only re-verified.
     const file = path.join(real, 'lib/rsa.js');
     let text = fs.readFileSync(file, 'utf8');
-    if (!text.includes('SECURITY_FORGE_DIGEST_ELEMENTS')) {
+    if (metadata.version === '1.4.0' && !text.includes('SECURITY_FORGE_DIGEST_ELEMENTS')) {
       const needle = '            obj.value.length !== 2) {';
       if (!text.includes(needle)) throw new Error('Unexpected forge DigestInfo validator');
       text = text.replace(needle,
