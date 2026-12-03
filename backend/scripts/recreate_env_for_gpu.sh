@@ -2,16 +2,17 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHON_VERSION="$(tr -d '[:space:]' < "$ROOT_DIR/.python-version")"
 
-if ! command -v python3.12 >/dev/null 2>&1; then
-  echo "python3.12 not found. Install it first (e.g. brew install python@3.12)."
+if ! uv python find "$PYTHON_VERSION" >/dev/null 2>&1; then
+  echo "Python $PYTHON_VERSION not found. Install it first (e.g. uv python install $PYTHON_VERSION)."
   exit 1
 fi
 
-echo "Recreating backend venv with Python 3.12 for better accelerator support..."
+echo "Recreating backend venv with Python $PYTHON_VERSION for better accelerator support..."
 cd "$ROOT_DIR"
 rm -rf .venv
-uv venv --python 3.12
+uv venv --python "$PYTHON_VERSION"
 uv sync
 
 uv run python - <<'PY'

@@ -5,13 +5,19 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.135.1",
-    "kaggle>=1.7.4.5",
-    "numpy>=2.3.3",
-    "pillow>=12.1.1",
-    "python-multipart>=0.0.22",
-    "torch>=2.10.0",
-    "transformers>=5.2.0",
-    "ultralytics>=8.3.195",
-    "uvicorn>=0.41.0",
+    "fastapi>=0.165.0",
+    "kaggle>=2.2.5",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.34",
+    "torch>=2.15.0",
+    "transformers>=5.25.1",
+    "ultralytics>=8.4.226",
+    "uvicorn>=0.55.0",
 ]
+
+[tool.uv]
+# kaggle 2.2.5 imports `six` without declaring it; python-dateutil 4 no longer
+# pulls six in transitively, which breaks the `kaggle` CLI used by
+# scripts/train_dog_detector.sh. Lift once kaggle declares six or drops it.
+constraint-dependencies = ["python-dateutil<4"]

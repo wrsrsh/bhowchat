@@ -89,7 +89,7 @@ echo "- config: $CONFIG_FILE"
 
 if [[ "$TRAIN_DEVICE" == "cpu" ]]; then
   echo "No GPU backend available in current environment."
-  echo "If you expect Apple GPU, recreate env with Python 3.12 and rerun setup."
+  echo "If you expect Apple GPU, run ./scripts/recreate_env_for_gpu.sh and rerun setup."
 fi
 
 uv run yolo settings mlflow=True tensorboard=True wandb=False >/dev/null

@@ -40,29 +40,6 @@ export default function HomeScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!cameraReady || !permission?.granted) return;
-
-    let timer: ReturnType<typeof setTimeout> | null = null;
-
-    const loop = async () => {
-      await analyzeCurrentFrame();
-      if (!mountedRef.current) return;
-      timer = setTimeout(loop, 1200);
-    };
-
-    loop();
-
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [cameraReady, permission?.granted]);
-
-  const unknownDogs = useMemo(
-    () => (analysis?.detections ?? []).filter((detection) => detection.recommend_add),
-    [analysis]
-  );
-
   const analyzeCurrentFrame = async () => {
     if (analyzingRef.current || !cameraRef.current) return;
 
@@ -108,6 +85,29 @@ export default function HomeScreen() {
       analyzingRef.current = false;
     }
   };
+
+  useEffect(() => {
+    if (!cameraReady || !permission?.granted) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const loop = async () => {
+      await analyzeCurrentFrame();
+      if (!mountedRef.current) return;
+      timer = setTimeout(loop, 1200);
+    };
+
+    loop();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [cameraReady, permission?.granted]);
+
+  const unknownDogs = useMemo(
+    () => (analysis?.detections ?? []).filter((detection) => detection.recommend_add),
+    [analysis]
+  );
 
   const addUnknownDog = async (detection: Detection) => {
     if (!lastFrameUri) {
